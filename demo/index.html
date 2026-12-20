@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Menu Match AI – הדגמה</title>
+<style>
+  :root {
+    --ink: #171a2b; --muted: #636a85; --line: #e2e5f0; --bg: #f5f6fb; --card: #fff;
+    --brand: #3b2fb8; --brand-2: #5b4ee6; --brand-soft: #ecebfd;
+    --ok: #12734b; --ok-bg: #e2f5ec; --rev: #8a5a00; --rev-bg: #fdf1d6; --miss: #a3261f; --miss-bg: #fbe6e4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 "Heebo", "Rubik", "Segoe UI", "Arial Hebrew", Arial, sans-serif; }
+  header { background: linear-gradient(100deg, #2a2190, #4c3fd6); color: #fff; padding: 16px 32px;
+           display: flex; align-items: center; gap: 14px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: #fff; color: var(--brand);
+          display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 0; font-size: 12.5px; opacity: .82; }
+  .pill { margin-inline-start: auto; font-size: 12.5px; background: rgba(255,255,255,.16);
+          padding: 5px 12px; border-radius: 999px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 32px 48px; }
+  .steps { display: flex; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; flex-wrap: wrap; }
+  .steps li { font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line);
+              border-radius: 999px; padding: 5px 14px; }
+  .steps li.done { color: var(--ok); border-color: #bfe5d2; background: var(--ok-bg); }
+  .steps li.now { color: #fff; background: var(--brand-2); border-color: var(--brand-2); font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 28px; line-height: 1.1; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  .tile.ok b { color: var(--ok); } .tile.rev b { color: var(--rev); } .tile.miss b { color: var(--miss); }
+  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { font: inherit; font-size: 13.5px; background: #fff; border: 1px solid var(--line); color: var(--ink);
+         border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .tab[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grow { flex: 1; }
+  .btn { font: inherit; font-weight: 700; border-radius: 9px; padding: 8px 16px; cursor: pointer;
+         border: 1px solid var(--brand-2); background: var(--brand-2); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--brand); }
+  .btn.sm { padding: 4px 11px; font-size: 13px; font-weight: 600; }
+  .btn.danger { border-color: #e3b5b1; color: var(--miss); background: #fff; }
+  button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+  .table { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: start; font-size: 12.5px; color: var(--muted); font-weight: 700; padding: 10px 14px;
+       background: #fafbfe; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 14px; border-bottom: 1px solid #eef0f6; vertical-align: middle; }
+  tr.row { cursor: pointer; } tr.row:hover { background: #fafaff; }
+  tr.open { background: #f7f6ff; }
+  .name { font-weight: 600; } .sub { color: var(--muted); font-size: 12.5px; }
+  .code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: var(--brand-soft);
+          color: var(--brand); border-radius: 5px; padding: 1px 7px; direction: ltr; display: inline-block; }
+  .badge { font-size: 12.5px; font-weight: 700; padding: 3px 11px; border-radius: 999px; white-space: nowrap; }
+  .auto { color: var(--ok); background: var(--ok-bg); } .review { color: var(--rev); background: var(--rev-bg); }
+  .missing { color: var(--miss); background: var(--miss-bg); } .approved { color: #fff; background: var(--ok); }
+  .meter { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+  .meter i { flex: 1; height: 7px; border-radius: 99px; background: #e8eaf3; overflow: hidden; display: block; }
+  .meter i u { display: block; height: 100%; border-radius: 99px; }
+  .meter span { font-variant-numeric: tabular-nums; font-size: 13px; width: 38px; }
+  .why { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  td.detail { background: #f7f6ff; padding: 6px 14px 16px; }
+  .cands { display: grid; gap: 8px; }
+  .cand { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line);
+          border-radius: 10px; padding: 9px 12px; flex-wrap: wrap; }
+  .cand.blocked { background: #fdf7f6; border-color: #f0d2cf; }
+  .cand .t { flex: 1; min-width: 200px; }
+  .chip { font-size: 12px; border-radius: 6px; padding: 2px 8px; background: var(--miss-bg); color: var(--miss); }
+  .chip.soft { background: var(--rev-bg); color: var(--rev); }
+  .acts { display: flex; gap: 8px; margin-top: 10px; }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 16px; }
+  @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } .hide-s { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">Q</div>
+  <div>
+    <h1>Quantum Menu Match AI</h1>
+    <p>התאמת פריטי תפריט לקודי קופה · בדיקות דטרמיניסטיות ואישור אנושי</p>
+  </div>
+  <span class="pill">הדגמה · נתונים בדויים</span>
+</header>
+<main>
+  <ol class="steps">
+    <li class="done">1. ייבוא גיליונות ✓</li>
+    <li class="done">2. מיפוי עמודות ✓</li>
+    <li class="done">3. התאמה ✓</li>
+    <li class="now">4. בדיקה ואישור</li>
+    <li>5. ייצוא</li>
+  </ol>
+  <section class="tiles" aria-label="סיכום">
+    <div class="tile"><b id="n-all">0</b><span>פריטים בתפריט</span></div>
+    <div class="tile ok"><b id="n-auto">0</b><span>הותאמו ואושרו</span></div>
+    <div class="tile rev"><b id="n-review">0</b><span>ממתינים לבדיקה אנושית</span></div>
+    <div class="tile miss"><b id="n-missing">0</b><span>חסרים בקופה</span></div>
+  </section>
+  <div class="bar">
+    <button class="tab" data-f="all" aria-pressed="true">הכול</button>
+    <button class="tab" data-f="review" aria-pressed="false">לבדיקה</button>
+    <button class="tab" data-f="missing" aria-pressed="false">חסרים</button>
+    <button class="tab" data-f="done" aria-pressed="false">מאושרים</button>
+    <span class="grow"></span>
+    <button class="btn ghost" id="reset">איפוס</button>
+    <button class="btn" id="export">ייצוא CSV</button>
+  </div>
+  <div class="table">
+    <table>
+      <thead><tr>
+        <th>פריט בתפריט</th><th class="hide-s">מחיר</th><th>התאמה בקופה</th><th>ביטחון</th><th>סטטוס</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <footer>
+    הדגמה ציבורית עם תפריט וקטלוג בדויים. מנוע ההתאמה כאן נכתב במיוחד להדגמה ורץ כולו בדפדפן, בלי קריאה
+    למודל שפה; המימוש המלא (כולל שלב ה-LLM, מתאמי הקופות והייצוא ל-Excel) נשאר פרטי.
+  </footer>
+</main>
+<script type="module">
+import { matchAll, toCsv } from "./matcher.js";
+import { MENU, CATALOG } from "./data.js";
+
+const LABEL = { auto: "הותאם אוטומטית", review: "לבדיקה", missing: "חסר בקופה", approved: "אושר ידנית" };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text; return n; };
+
+let rows, filter = "all", open = -1;
+
+function start() {
+  rows = matchAll(MENU, CATALOG).map((r) => ({ ...r, chosen: r.status === "missing" ? null : r.best,
+    state: r.status }));
+  open = new URLSearchParams(location.search).has("open") ? rows.findIndex((r) => r.state === "review") : -1;
+  draw();
+}
+
+const isDone = (r) => r.state === "auto" || r.state === "approved";
+
+function color(score) { return score >= 0.86 ? "#1f9d68" : score >= 0.55 ? "#d99a1b" : "#cf4a41"; }
+
+function meter(score) {
+  const m = el("div", "meter"), track = el("i"), fill = el("u");
+  fill.style.width = Math.round(score * 100) + "%"; fill.style.background = color(score);
+  track.append(fill); m.append(track, el("span", "", Math.round(score * 100) + "%"));
+  return m;
+}
+
+function decide(index, state, chosen) {
+  rows[index].state = state; rows[index].chosen = chosen; open = -1; draw();
+}
+
+function detail(r, index) {
+  const tr = el("tr"), td = el("td", "detail"); td.colSpan = 5;
+  const box = el("div", "cands");
+  r.top.forEach((c) => {
+    const row = el("div", "cand" + (c.hard.length ? " blocked" : ""));
+    const t = el("div", "t");
+    const line = el("div", "name", c.cand.name + " "); line.append(el("span", "code", c.cand.code));
+    t.append(line, el("div", "sub", "₪" + c.cand.price));
+    row.append(t, meter(c.score));
+    c.hard.forEach((h) => row.append(el("span", "chip", h)));
+    c.notes.forEach((n) => row.append(el("span", "chip soft", n)));
+    if (!c.hard.length) {
+      const b = el("button", "btn sm", "בחירה"); b.addEventListener("click", (e) => {
+        e.stopPropagation(); decide(index, "approved", c); });
+      row.append(b);
+    } else row.append(el("span", "sub", "נפסל בבדיקה"));
+    box.append(row);
+  });
+  const acts = el("div", "acts");
+  const miss = el("button", "btn sm danger", "סימון כחסר בקופה");
+  miss.addEventListener("click", (e) => { e.stopPropagation(); decide(index, "missing", null); });
+  acts.append(miss);
+  td.append(box, acts); tr.append(td);
+  return tr;
+}
+
+function draw() {
+  const body = $("rows"); body.replaceChildren();
+  rows.forEach((r, index) => {
+    const show = filter === "all" || (filter === "done" ? isDone(r) : r.state === filter);
+    if (!show) return;
+    const tr = el("tr", "row" + (index === open ? " open" : ""));
+    const a = el("td"); a.append(el("div", "name", r.menu.name));
+    if (r.reasons.length && !isDone(r)) a.append(el("div", "why", r.reasons.join(" · ")));
+    const p = el("td", "hide-s", "₪" + r.menu.price);
+    const m = el("td");
+    if (r.chosen) { const n = el("div", "", r.chosen.cand.name + " "); n.append(el("span", "code", r.chosen.cand.code)); m.append(n); }
+    else m.append(el("span", "sub", "אין התאמה"));
+    const c = el("td"); if (r.chosen) c.append(meter(r.chosen.score)); else c.append(el("span", "sub", "–"));
+    const s = el("td"); s.append(el("span", "badge " + r.state, LABEL[r.state]));
+    tr.append(a, p, m, c, s);
+    tr.addEventListener("click", () => { open = open === index ? -1 : index; draw(); });
+    body.append(tr);
+    if (index === open) body.append(detail(r, index));
+  });
+  $("n-all").textContent = rows.length;
+  $("n-auto").textContent = rows.filter(isDone).length;
+  $("n-review").textContent = rows.filter((r) => r.state === "review").length;
+  $("n-missing").textContent = rows.filter((r) => r.state === "missing").length;
+}
+
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+  filter = t.dataset.f; open = -1;
+  document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+  draw();
+}));
+$("reset").addEventListener("click", start);
+$("export").addEventListener("click", () => {
+  const csv = toCsv(rows.map((r) => ({ menu: r.menu, code: r.chosen && r.chosen.cand.code,
+    posName: r.chosen && r.chosen.cand.name, confidence: r.chosen ? r.chosen.score : null, decision: r.state })));
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "menu-match-results.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+start();
+</script>
+</body>
+</html>

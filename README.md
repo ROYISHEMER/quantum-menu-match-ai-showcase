@@ -25,6 +25,21 @@ Restaurant menus and POS catalogs use different names, codes, formats and modifi
 
 The LLM is one component in the workflow. Returned identifiers are validated against the supplied candidates, and confidence/review policies differ between register workflows.
 
+## Demo
+
+![Review screen of the demo](docs/demo.png)
+
+`demo/` holds a small, self-contained demo of the review step. It runs entirely in the browser on an invented menu and catalog.
+
+```bash
+cd demo && python3 -m http.server 8000   # then open http://127.0.0.1:8000
+node --test demo/matcher.test.mjs        # 12 tests
+```
+
+What it shows: candidate scoring, hard-conflict checks (volume, weight, size, package, count, regular vs. zero), a price-gap check, routing of uncertain rows to human review, manual approval, and CSV export.
+
+What it is not: the demo matcher was written from scratch for this repository. It calls no language model and shares no code or data with the private implementation, which also covers the LLM step, the register adapters and the Excel exports.
+
 ## Architecture
 
 ```mermaid
@@ -58,7 +73,7 @@ React · Vite · JavaScript · Node.js · Tailwind CSS · Gemini API · Anthropi
 
 ## About this repository
 
-This is a public project overview for my professional portfolio. The implementation repository remains private. Customer workbooks, internal reports, credentials and operational configuration are not included here. No live service is deployed by this repository.
+This is a public project overview for my professional portfolio. The implementation repository remains private. Customer workbooks, internal reports, credentials and operational configuration are not included here. No live service is deployed by this repository; the `demo/` folder is a separate, synthetic illustration.
 
 ## Author
 
